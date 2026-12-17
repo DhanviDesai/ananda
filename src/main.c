@@ -1,4 +1,3 @@
-#include <string.h>
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
 #include <zephyr/net/icmp.h>
@@ -9,8 +8,11 @@
 
 LOG_MODULE_REGISTER(esp32_ping, LOG_LEVEL_DBG);
 
-	#define WIFI_SSID "DhanviCMF"
-#define WIFI_PSK "Network-Desai@007"
+BUILD_ASSERT(sizeof(CONFIG_WIFI_SSID) > 1,
+	     "CONFIG_WIFI_SSID is empty. Copy overlay.conf.example to overlay.conf and rebuild.");
+BUILD_ASSERT(sizeof(CONFIG_WIFI_PSK) > 1,
+	     "CONFIG_WIFI_PSK is empty. Copy overlay.conf.example to overlay.conf and rebuild.");
+
 #define TARGET_IP "1.1.1.1"
 
 #define PING_STACK_SIZE 2048
@@ -57,14 +59,14 @@ static void wifi_event_handler(
 	if(mgmt_event == NET_EVENT_WIFI_CONNECT_RESULT)
 	{
 		const struct wifi_status *status = cb->info;
-		if(status != NULL && status->status == 0)
-		{
-		LOG_INF("Wi-Fi connected; Starting DHCPv4");
-		net_dhcpv4_start(iface);
-		}
-		else
-		{
-		LOG_ERR("Wi-Fi connection failed: %s (%d)", wifi_conn_status_txt(status->conn_status), status->conn_status);
+		if (status != NULL && status->status == 0) {
+			LOG_INF("Wi-Fi connected; Starting DHCPv4");
+			net_dhcpv4_start(iface);
+		} else if (status != NULL) {
+			LOG_ERR("Wi-Fi connection failed: %s (%d)",
+				wifi_conn_status_txt(status->conn_status), status->conn_status);
+		} else {
+			LOG_ERR("Wi-Fi connection failed");
 		}
 	}
 }
@@ -195,17 +197,17 @@ int main(void)
 	net_mgmt_add_event_callback(&ipv4_cb);
 
 	struct wifi_connect_req_params cnx_params = {
-		.ssid = (const uint8_t *)WIFI_SSID,
-		.ssid_length = strlen(WIFI_SSID),
-		.psk = (const uint8_t *)WIFI_PSK,
-		.psk_length = strlen(WIFI_PSK),
+		.ssid = (const uint8_t *)CONFIG_WIFI_SSID,
+		.ssid_length = sizeof(CONFIG_WIFI_SSID) - 1,
+		.psk = (const uint8_t *)CONFIG_WIFI_PSK,
+		.psk_length = sizeof(CONFIG_WIFI_PSK) - 1,
 		.channel = WIFI_CHANNEL_ANY,
 		.security = WIFI_SECURITY_TYPE_PSK,
 		.band = WIFI_FREQ_BAND_2_4_GHZ,
 		.mfp = WIFI_MFP_OPTIONAL,
 	};
 
-	LOG_INF("Connecting to %s...", WIFI_SSID);
+	LOG_INF("Connecting to %s...", CONFIG_WIFI_SSID);
 	int ret = net_mgmt(
 		NET_REQUEST_WIFI_CONNECT,
 		iface,

@@ -1,0 +1,4 @@
+# Copy this file to overlay.conf and fill in your network.
+# overlay.conf is gitignored and merged on top of prj.conf at build time.
+CONFIG_WIFI_SSID="your-ssid"
+CONFIG_WIFI_PSK="your-password"

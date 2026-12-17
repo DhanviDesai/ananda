@@ -1,0 +1,17 @@
+mainmenu "ESP32 ping"
+
+config WIFI_SSID
+	string "Wi-Fi SSID"
+	default ""
+	help
+	  Network name. Set this in overlay.conf (see overlay.conf.example).
+	  overlay.conf is gitignored.
+
+config WIFI_PSK
+	string "Wi-Fi PSK"
+	default ""
+	help
+	  WPA2 passphrase. Set this in overlay.conf (see overlay.conf.example).
+	  overlay.conf is gitignored.
+
+source "Kconfig.zephyr"
